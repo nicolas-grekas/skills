@@ -23,9 +23,29 @@ must be logged in). The script works in a temporary worktree. It never
 touches your checkout or your branches. Run it without arguments to see
 its usage.
 
-This skill starts where `pr-review-merge-prep` ends, once the PR is
-reviewed, targets the right branch and is merge-ready. After a merge into an
-older maintained branch, `merge-up` merges it into the newer branches.
+The commands below write `<skill>` for the directory of this file. Run them
+from a checkout of the project that the PR belongs to.
+
+This skill starts once the PR is reviewed, targets the right branch and is
+merge-ready. The `pr-review` skill covers that part, with the rules of the
+project, like `pr-review-merge-prep` on symfony/symfony. After a
+merge into an older maintained branch, merge that branch into the newer
+ones, with the `merge-up` skill when the project has it.
+
+## Projects
+
+The script reads the GitHub repository from the remote. It works on any
+project that merges this way, like symfony/symfony, symfony/polyfill,
+symfony/ux, symfony/ai or twigphp/Twig. A few steps depend on the project:
+
+- the maintained-branch gate and the docs issue only exist on
+  symfony/symfony;
+- version milestones are only checked on the repositories of the `symfony`
+  organization;
+- ux, ai, twig and reprise have one more category, `documentation`.
+
+The AGENTS.md and the contribution rules of the project decide the rest, like
+what goes in the CHANGELOG or how to run the tests.
 
 ## Confirmation rule
 
@@ -45,7 +65,7 @@ blocker in the summary.
    the merge commit can't be fixed after the push.
 
    ```bash
-   php .agents/skills/pr-merge/scripts/merge.php prepare 7.4 68500:bug 68501:minor
+   php <skill>/scripts/merge.php prepare 7.4 68500:bug 68501:minor
    ```
 
    The PRs are merged in the given order. Give the category of each one
@@ -73,7 +93,7 @@ blocker in the summary.
    question or objection blocks the merge. A comment posted after `prepare`
    is also missing from the notes, so abort and prepare again.
 
-4. **Push** with `php .agents/skills/pr-merge/scripts/merge.php push <worktree>`.
+4. **Push** with `php <skill>/scripts/merge.php push <worktree>`.
    In this order, `push`:
 
    1. Checks that `<remote>/<branch>` didn't move since `prepare`. When it
@@ -97,7 +117,8 @@ blocker in the summary.
       the branch is the default one, where GitHub closes them itself. A
       linked issue closed as not planned is closed as completed instead,
       with the same comment, and every linked issue loses its `Stalled`
-      label. For a feature, opens an issue on symfony/symfony-docs, unless
+      label. For a feature on symfony/symfony, opens an issue on
+      symfony/symfony-docs, unless
       the PR already links one. Then deletes the comments of carsonbot,
       which are hints for the contributor.
    5. Removes the worktree.
@@ -158,8 +179,8 @@ commit keeps the first commit's author and author date, and takes the PR
 title as its message.
 
 Retargeting (`--retarget`) rebases the PR onto the target branch. A
-retarget is a rewrite, not a copy. The rules of the review skill on
-expressing the fix in the shape of the target branch apply.
+retarget is a rewrite, not a copy. Express the fix in the shape of the target
+branch, with the APIs and the test style that this branch has.
 
 ## Categories
 
@@ -171,18 +192,18 @@ prepare again.
 
 Be strict about `feature`. A feature adds public API or behavior that users
 opt into or must learn about. Performance work and small tweaks are `minor`,
-so drop the component CHANGELOG line they added, with `--edit=<N>`. A PR
-that only changes tests or CI files is `tidy`, and the script suggests it.
+so on Symfony, drop the component CHANGELOG line they added, with
+`--edit=<N>`. A PR that only changes tests or CI files is `tidy`, and the script suggests it.
 
 | Category | Meaning |
 |---|---|
 | `feature` | New feature, merged into the dev branch only |
 | `bug` | Bug fix, merged into the oldest affected maintained branch |
-| `minor` | Noteworthy change that is neither: performance work, small tweaks, new translations, generic types. Listed and released, with no line in the component CHANGELOG |
+| `minor` | Noteworthy change that is neither: performance work, small tweaks, new translations, generic types. Listed and released. On Symfony, there is no line in the component CHANGELOG |
 | `security` | Security fix with a CVE, merged during a coordinated release |
 | `tidy` | Not worth a release: changes to tests only (flaky tests included), CI, coding standards, typos |
 
-Some satellite repositories (ux, ai, twig, reprise) add `documentation`.
+The ux, ai, twig and reprise repositories add `documentation`.
 
 ## Gates
 
@@ -200,18 +221,17 @@ decision, never the skill's.
 - **Milestone matches the target branch**: a version milestone gives the
   branch for the fix, resolved through symfony.com/releases. On a mismatch,
   either fix the milestone or retarget the merge.
-- **The branch is still maintained**: no merging into a branch past end of
-  maintenance without an explicit decision.
+- **The branch is still maintained**, on symfony/symfony: no merging into a
+  branch past end of maintenance without an explicit decision.
 - **CI**: the summary lists the checks of the PR head, and gives the URL of
   every failing job. Triage every failing job before the summary. A failure
   caused by the PR is a blocker to report with evidence. A pre-existing or
-  unrelated failure is noted and moved past. The CI triage rules of the
-  review skill apply. fabbot and the static-analysis jobs are known
+  unrelated failure is noted and moved past. fabbot and the static-analysis jobs are known
   false-positive producers, so ignoring them is fine when what they flag is
   unrelated to the PR. Required checks still pending mean the verdict is not
   in yet. So does a head with no checks at all. If a push didn't start CI,
-  closing and reopening the PR starts it. Do not wait for the slow
-  `x86 / minimal-exts / lowest-php` job
+  closing and reopening the PR starts it. On symfony/symfony, do not wait for
+  the slow `x86 / minimal-exts / lowest-php` job
   unless the diff touches integer size, optional extensions, or syntax newer
   than the branch's lowest PHP. One confirmation covers all jobs; never ask per
   job. When the PR changes files in `.github/`, the checks ran the
@@ -239,9 +259,8 @@ decision, never the skill's.
 - To amend a PR before merging it, for example with a review fix or a
   changelog line, add `--edit=<N>`. `prepare` then stops before merging #N,
   with its head checked out (exit code 4). Amend the PR there, then run
-  `continue <worktree>`. Amendments follow `pr-review-merge-prep`: keep the
-  contributor's authorship, amend into their commits, never a placeholder
-  identity.
+  `continue <worktree>`. Keep the contributor's authorship, amend into their
+  commits, and never use a placeholder identity.
 - In the worktree, run git with `-c core.hooksPath=/dev/null -c
   rerere.enabled=false`, like the printed commands do. The hooks of the
   repository and rerere should stay out of the merge.

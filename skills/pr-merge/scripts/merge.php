@@ -539,7 +539,7 @@ function suggestCategory(array $pr, array $files): array
     $body = $pr['body'];
     $reasons = [];
 
-    if ($files && !array_filter($files, static fn (string $file): bool => !str_contains($file, '/Tests/') && !str_starts_with($file, '.github/'))) {
+    if ($files && !array_filter($files, static fn (string $file): bool => !preg_match('{(?:^|/)[Tt]ests/}', $file) && !str_starts_with($file, '.github/'))) {
         return ['tidy', 'only tests or CI files change'];
     }
 
@@ -910,8 +910,12 @@ function testSuites(string $worktree, string $merge): array
         for ($dir = dirname($file); '.' !== $dir; $dir = dirname($dir)) {
             if (is_file("$worktree/$dir/phpunit.xml.dist")) {
                 $suites[$dir] = true;
-                break;
+                continue 2;
             }
+        }
+
+        if (preg_match('{^(?:src|tests)/}', $file) && is_file("$worktree/phpunit.xml.dist")) {
+            $suites['.'] = true;
         }
     }
 
@@ -1470,7 +1474,7 @@ function printSummary(array $state): void
         }
 
         if (null !== $pr['merge'] && ($pr['retarget'] || $pr['edited'] || $pr['resolved']) && $suites = testSuites($worktree, $pr['merge'])) {
-            out('  tests:      the merge differs from what CI ran, run ./phpunit on '.implode(', ', $suites).' (this runs the code of the PR)');
+            out('  tests:      the merge differs from what CI ran, run the test suites in '.implode(', ', $suites).' (this runs the code of the PR)');
         }
     }
 
