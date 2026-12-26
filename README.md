@@ -5,6 +5,7 @@ and Symfony AI use across these projects.
 
 | Skill | What it does |
 | --- | --- |
+| [pr-review](skills/pr-review/SKILL.md) | Reviews a pull request rigorously and makes it merge-ready, in any project. |
 | [pr-merge](skills/pr-merge/SKILL.md) | Merges a reviewed pull request the way the Symfony core team does, with one merge commit that archives the discussion. |
 | [security-triage](skills/security-triage/SKILL.md) | Decides whether a report is a vulnerability, a hardening or not a security issue. |
 | [security-variant-analysis](skills/security-variant-analysis/SKILL.md) | Looks for other ways to reach a flaw that a fix doesn't cover. |
@@ -14,8 +15,9 @@ To report a vulnerability, follow https://symfony.com/security. Never open an
 issue or a pull request here for that.
 
 The rules of a single project stay in the repository of that project, in its
-AGENTS.md or in its own skills. For example, the review and authoring skills of
-Symfony are in symfony/symfony.
+AGENTS.md or in its own skills. For example, `pr-review` contains the method,
+and symfony/symfony has the rules on its branches, its CHANGELOG files and its
+CI. The rules of the project win over the skills of this repository.
 
 ## Install
 
