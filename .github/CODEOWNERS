@@ -1,0 +1,2 @@
+*                    @symfony/mergers
+/skills/security-*/  @symfony/security
