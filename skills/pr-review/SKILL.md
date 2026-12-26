@@ -84,16 +84,16 @@ When the project doesn't say, look at what its last merged PRs did.
 - Authorship is two fields. Amending keeps the author and rewrites the committer, and the committer stays in public history. Never pass a placeholder identity to `git commit` or `git rebase`. Check with `git log -1 --format='%an <%ae> / %cn <%ce>'` before every push.
 - Follow TDD for the fixes that you add too. The failing test comes first, the fix second, and the full suite of what you touched last.
 - When the review finds a bug in what the PR changes, amend the fix into the PR. A bug that was there before, in code the PR does not touch, gets its own PR on its oldest affected branch.
-- Retargeting to another branch is a rewrite, not a copy. Write the fix with the APIs, the test style and the tool versions of the target branch. When a newer branch needs a different shape, record the resolution of the merge-up in the description.
+- Retargeting to another branch is a rewrite, not a copy. Write the fix with the APIs, the test style and the tool versions of the target branch. Rebuild the tests that depend on what the target branch lacks. When a newer branch needs a different shape, record the resolution of the merge-up in the description.
 - When the rework sits in local commits on top of the contributor's, squash before rebasing. Otherwise the rebase replays the original commit first and conflicts with content the rework already replaced. Squash with `git reset --soft` to the sha of the parent, never to `origin/<branch>`, which moves whenever something fetches. After any squash or rebase, compare the file list and the patch of each file with the version before. A new path or a larger deletion count is damage until proven otherwise.
 - A conflict-free rebase can still produce broken code. An import may only exist on the source branch, or a test runner may ignore newer test syntax. The test run decides, not the rebase. Rebuild the generated files that the project commits, such as a `dist/` directory.
-- Rebase only when it is needed, for example when the PR conflicts with its base or when the CI needs changes from the base. Otherwise the merge happens on the current tip anyway. Run rebases and merges non-interactively, with `GIT_EDITOR=true`.
+- Rebase only when it is needed, for example when the PR conflicts with its base or when the CI needs changes from the base. Otherwise the merge happens on the current tip anyway. When you rebase, use the current base tip and confirm that the parent commit equals it. Check again just before pushing, because active repositories move. Run rebases and merges non-interactively, with `GIT_EDITOR=true`.
 - Run scoped tests while iterating, and the full suite of what you touched before calling it done.
 - Judge a style tool by its exit code. Output formats vary, so a search in the output can miss an issue.
 - Change the base of the PR before pushing, never after. The CI reads the base branch at push time. A branch rebased onto a new base and pushed while the PR still points at the old base is compared with the wrong branch.
 - Push to the real head of the PR with an explicit `HEAD:<head-branch>` refspec. The repository name of the fork can differ from the upstream one, so query it. Take the lease on the head you reviewed, with `--force-with-lease=<branch>:<reviewed sha>`. If the live head moved, read the new commits first. Maintainers cannot push to a fork owned by an organization, even though the API reports `maintainer_can_modify: true`. Check `head.repo.owner.type` before preparing a rework you plan to push.
 - Update the title, the description, the labels, the base and the milestone to match what the PR has become.
-- Apply corrections instead of suggesting them. Asking the contributor for a title, a changelog wording or a one-line fix only delays the merge. Keep questions for the design choices that belong to the author.
+- Apply corrections instead of suggesting them. Asking the contributor for a title, a changelog wording or a one-line fix only delays the merge. This includes the contributor's code comments and test names, when they describe something the code does not do. Keep questions for the design choices that belong to the author.
 
 ## Batch review
 
@@ -120,7 +120,7 @@ When the project doesn't say, look at what its last merged PRs did.
 - Keep a factual tone, with findings and evidence. Do not apologize for a late review. Thank the author for their patience instead, and credit what they did well.
 - Refer to earlier changes by their PR number, not by a commit sha. The number leads to the discussion.
 - Follow the rule of the project on crediting AI tools. For example, symfony/symfony forbids any credit, while symfony/ai asks for the tool and the model in the table of the PR. The trailers of the contributor, such as `Assisted-by:`, stay.
-- Use plain English. Most readers are not native speakers. Use common words, short sentences and one idea per sentence.
+- Use plain English. Most readers are not native speakers. Use common words, short sentences and one idea per sentence. Repeat the noun when a pronoun would make the reader look back. Avoid idioms, cultural references and rare vocabulary.
 
 ## Your own pull requests
 
