@@ -41,6 +41,39 @@ The scripts need PHP 8.1 or higher, and the [GitHub CLI](https://cli.github.com/
 with your account logged in. `pr-merge` pushes with your credentials, so read
 the changes of its script before you update.
 
+## Projects that copy these skills
+
+Some projects keep a copy of a skill in `.agents/skills/`. Contributors then get
+the skill with the code, without installing anything. `skills-lock.json` tells
+which commit the copy comes from.
+
+| Project | Branch to update | Copied skills |
+| --- | --- | --- |
+| [symfony/symfony](https://github.com/symfony/symfony) | 7.4 | `pr-review`, `public-api` |
+| [symfony/ux](https://github.com/symfony/ux) | 3.x | `pr-review`, `public-api` |
+| [symfony/ai](https://github.com/symfony/ai) | main | `pr-review` |
+| [twigphp/Twig](https://github.com/twigphp/Twig) | 3.x | `pr-review` |
+
+Never edit a copy. Change the skill here, then run this command in each project
+and open a pull request there:
+
+```bash
+npx skills update -p -y
+```
+
+One update can cover several changes. When a project has several maintained
+branches, update the oldest one that has the copy, then merge it up.
+
+To add a copy to a project, run this command. Then put the rules of the project in
+its AGENTS.md, and add the project to the list above:
+
+```bash
+npx skills add symfony/skills --skill pr-review -p -a codex -y
+```
+
+Copy only the skills that contributors need. Maintainers install the other ones
+in their home directory.
+
 ## Contribute
 
 When a skill misses something that you learned, open a pull request. Keep the
