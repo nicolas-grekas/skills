@@ -894,8 +894,8 @@ function mergeMessage(array $state, array $pr, string $commits): string
     $message = str_replace('Sent using [Gush](https://github.com/gushphp/gush)', '', $message);
     $message = controlFree($message);
 
-    // backticks keep the push from notifying the people mentioned
-    return preg_replace_callback('/((?<!\w)@\w+(\w*))/', static fn (array $m): string => '`'.$m[0].'`', $message) ?? $message;
+    // backticks keep the push from notifying the people mentioned, code spans have some already
+    return preg_replace_callback('/`[^`\n]++`(*SKIP)(*FAIL)|(?<!\w)@\w+/', static fn (array $m): string => '`'.$m[0].'`', $message) ?? $message;
 }
 
 /**
